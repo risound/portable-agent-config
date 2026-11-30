@@ -16,15 +16,23 @@ Documentation-only edits, read-only diagnosis, research, and code review without
 
 ## Target role availability
 
-Use a higher-capability model, as established by the active host's model descriptions or ranking, for orchestration, planning, ordinary review, and the fresh blind red-team review. Run it at least at high reasoning effort, preserving the task's starting effort when higher; never downshift it. Use a lower-capability model, as established by that same host information, for implementation and remediation at the host's very high or maximum reasoning setting (for example, Codex's `xhigh` or `max`), preferring the maximum setting when available. Record the concrete model and effort mapping in the run report. If the active host lacks model descriptions or ranking to establish this ordering, required effort controls, or independent roles, report the workflow as blocked rather than guessing, and ask before using a reduced process.
+Reasoning effort depends on which model fills each role (owner decision, 2026-11-29):
+
+| Model filling the role | Planner/reviewer | Implementation and remediation | Fresh blind red team |
+|---|---|---|---|
+| A Claude model (Claude Code, headless `claude -p`, or a Claude subagent) | high | medium | high |
+| pi with the local model (oMLX) | medium | medium | medium |
+| Any other host | medium | medium | medium |
+
+Never upshift or downshift a role's effort from this table. Use the base model for every role unless the host's mapping says otherwise. Record the concrete model and effort mapping in the run report. If the active host lacks model descriptions or ranking to establish this ordering, required effort controls, or independent roles, report the workflow as blocked rather than guessing, and ask before using a reduced process.
 
 Targets may lack model ranking, reasoning controls, or agent coordination primitives. A mapping is authorized only when it preserves separate planner/reviewer, implementation/remediation, and fresh blind red-team roles with the same ownership boundaries, review gates, verdicts, and verification fidelity. Do not silently substitute a weaker model, lower effort, or shared reviewer; report the limitation instead of presenting a reduced process as complete.
 
 ## Roles
 
-- Spawn one persistent higher-capability planner/reviewer identified from the active host's model descriptions or ranking, at least at high reasoning effort while preserving the task's starting effort when higher. This agent plans before implementation, reviews every integrated round, never edits code, and returns one formal verdict.
-- Spawn implementation and remediation agents with a lower-capability model identified from that same host information, at the host's very high or maximum reasoning setting (for example, Codex's `xhigh` or `max`), preferring the maximum setting when available. They edit only their assigned files or responsibility areas and never approve their own work.
-- After ordinary approval, spawn a new higher-capability model identified from the active host's model descriptions or ranking, at least at high reasoning effort while preserving the task's starting effort when higher, for a blind red-team review. Do not reuse the persistent reviewer for this gate.
+- Spawn one persistent planner/reviewer identified from the active host's model descriptions or ranking, at the planner/reviewer effort in the table above. This agent plans before implementation, reviews every integrated round, never edits code, and returns one formal verdict.
+- Spawn implementation and remediation agents with a lower-capability model identified from that same host information, at the implementation effort in the table above. They edit only their assigned files or responsibility areas and never approve their own work.
+- After ordinary approval, spawn a new base-model instance identified from that same host information, at the red-team effort in the table above, for a blind red-team review. Do not reuse the persistent reviewer for this gate.
 - On a target with an authorized mapping, assign the same three roles to the concrete mapped models and efforts while preserving their independent ownership, fresh blind review context, and all ordinary and red-team gates.
 
 Only the primary agent launches, redirects, interrupts, or resumes agents. Child agents must not delegate. Never silently substitute a weaker model, lower effort, or non-independent role. Use only an authorized mapping and record any target limitation. If a required capability, effort control, mapped role, or collaboration capability is unavailable, report that the full workflow is blocked and ask before using a reduced process.
