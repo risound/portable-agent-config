@@ -24,6 +24,8 @@ Reasoning effort depends on which model fills each role (owner decision, 2026-11
 | pi with the local model (oMLX) | medium | medium | medium |
 | Any other host | medium | medium | medium |
 
+**Concurrency (owner decision, 2026-11-30):** when pi runs on the local model, its capacity is one. Launch one workflow at a time, even when several are dependency-ready, and wait for each subagent directly (a blocking call) instead of polling its status. All of pi's agents share one local model server, so parallel workers each slow down (measured: 6 to 12 tokens per second each, against 25 to 50 alone, for roughly the same total throughput), and every status check re-sends the orchestrator's whole context. The "launch all dependency-ready workflows concurrently" rule below applies only to hosts with real parallel capacity.
+
 Never upshift or downshift a role's effort from this table. Use the base model for every role unless the host's mapping says otherwise. Record the concrete model and effort mapping in the run report. If the active host lacks model descriptions or ranking to establish this ordering, required effort controls, or independent roles, report the workflow as blocked rather than guessing, and ask before using a reduced process.
 
 Targets may lack model ranking, reasoning controls, or agent coordination primitives. A mapping is authorized only when it preserves separate planner/reviewer, implementation/remediation, and fresh blind red-team roles with the same ownership boundaries, review gates, verdicts, and verification fidelity. Do not silently substitute a weaker model, lower effort, or shared reviewer; report the limitation instead of presenting a reduced process as complete.
@@ -49,7 +51,7 @@ Give the persistent planner/reviewer the baseline and repository evidence. Requi
 - dependencies and integration points;
 - whether it can run concurrently or must wait.
 
-Assign every shared file and cross-workflow integration concern to exactly one implementation owner. Launch all dependency-ready workflows concurrently up to available capacity. Serialize overlapping files or shared mutable state. If only one safe workflow exists, use one implementation owner and record why further splitting would be unsafe or artificial.
+Assign every shared file and cross-workflow integration concern to exactly one implementation owner. Launch all dependency-ready workflows concurrently up to available capacity (for pi on the local model, capacity is one; see Concurrency above). Serialize overlapping files or shared mutable state. If only one safe workflow exists, use one implementation owner and record why further splitting would be unsafe or artificial.
 
 The planner's output is advisory until the primary agent checks it against the user's request. User instructions take precedence over the skill when they conflict.
 
